@@ -1,8 +1,15 @@
 import {useEffect, useState} from 'react';
 import {CURRENT_USER, formatDateVN, formatTimeRange} from './utils/date.js';
 
+const STATUS_FILTERS = [
+  {id: 'all', label: 'Tất cả'},
+  {id: 'booked', label: 'Đã đặt'},
+  {id: 'cancelled', label: 'Đã hủy'},
+];
+
 export default function MyBookingsView({refreshVersion = 0, onBookingCancelled}) {
   const [bookings, setBookings] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -91,6 +98,25 @@ export default function MyBookingsView({refreshVersion = 0, onBookingCancelled})
     }
   };
 
+  const totalCount = bookings.length;
+  const cancelledCount = bookings.filter((booking) => booking.status === 'cancelled').length;
+  const bookedCount = totalCount - cancelledCount;
+
+  const filteredBookings = bookings.filter((booking) => {
+    if (statusFilter === 'booked') return booking.status !== 'cancelled';
+    if (statusFilter === 'cancelled') return booking.status === 'cancelled';
+    return true;
+  });
+
+  const emptyFilterMessage =
+    statusFilter === 'booked'
+      ? 'Không có lịch nào ở trạng thái Đã đặt.'
+      : statusFilter === 'cancelled'
+        ? 'Không có lịch nào ở trạng thái Đã hủy.'
+        : 'Bạn chưa có lịch đặt phòng nào.';
+
+  const showControls = (!loading || bookings.length > 0) && !(error && bookings.length === 0);
+
   return (
     <section className="page-section">
       <h1 className="page-title">Lịch của tôi</h1>
@@ -107,15 +133,56 @@ export default function MyBookingsView({refreshVersion = 0, onBookingCancelled})
         </p>
       )}
 
+      {showControls && (
+        <>
+          <div className="bookings-stats" aria-label="Thống kê số lượng lịch">
+            <div className="stat-card">
+              <span className="stat-label">Tổng số lịch</span>
+              <strong className="stat-value">{totalCount}</strong>
+            </div>
+            <div className="stat-card">
+              <span className="stat-label">Đã đặt</span>
+              <strong className="stat-value stat-value-booked">{bookedCount}</strong>
+            </div>
+            <div className="stat-card">
+              <span className="stat-label">Đã hủy</span>
+              <strong className="stat-value stat-value-cancelled">{cancelledCount}</strong>
+            </div>
+          </div>
+
+          <div className="bookings-toolbar">
+            <div className="status-filter-group" role="group" aria-label="Lọc theo trạng thái">
+              {STATUS_FILTERS.map((filter) => {
+                const isActive = statusFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    className={`filter-btn ${isActive ? 'filter-btn-active' : ''}`}
+                    aria-pressed={isActive}
+                    onClick={() => setStatusFilter(filter.id)}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="bookings-count-summary">
+              Đang hiển thị {filteredBookings.length} / {totalCount} lịch
+            </p>
+          </div>
+        </>
+      )}
+
       {loading && bookings.length === 0 ? (
         <p className="view-empty">Đang tải lịch của bạn...</p>
-      ) : bookings.length === 0 ? (
+      ) : error && bookings.length === 0 ? null : filteredBookings.length === 0 ? (
         <div className="empty-card">
-          <p className="card-text">Bạn chưa có lịch đặt phòng nào.</p>
+          <p className="card-text">{emptyFilterMessage}</p>
         </div>
       ) : (
         <div className="cards-grid">
-          {bookings.map((booking) => {
+          {filteredBookings.map((booking) => {
             const isCancelled = booking.status === 'cancelled';
 
             return (

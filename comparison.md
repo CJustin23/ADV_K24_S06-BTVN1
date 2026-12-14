@@ -29,3 +29,19 @@
 - **Số quyết định đạt**: Lượt A đạt **6 / 11** quyết định ban đầu (1 lệch một phần ở `Lịch của tôi`, 4 không đạt ở màu thương hiệu, cấu trúc 3 màn, chi tiết màn `Phòng họp` và hủy lịch kiểu xóa dòng); Lượt B đạt **11 / 11** quyết định ban đầu ngay lần chạy đầu (sau đó phát hiện thêm lỗi UX bấm nút chọn ngày/giữ ngày chuyển tab và đã sửa, nâng lên **12 / 12** quy ước sau bước 6).
 - **Quyết định agent không thể tự đoán**: Màu thương hiệu `#b3121b` (lượt A tự chọn xanh `#2563eb`), giữ nguyên cơ cấu 3 tab riêng (`Đặt phòng` / `Phòng họp` / `Lịch của tôi`) thay vì gộp sidebar, quy tắc hủy lịch phải giữ nguyên dòng và đổi trạng thái `cancelled` (`Đã hủy`) thay vì `DELETE`, cũng như bố cục tối giản đúng từng trường như mockup trong `docs/design/`.
 - **Dòng đã ghi trong AGENTS.md mà agent vẫn làm khác, và đã xử lý ra sao**: Toàn bộ 11 quy tắc viết trong `AGENTS.md` đều được agent Lượt B tuân thủ đúng trên giao diện và API; chỉ phát sinh lệch về trải nghiệm thực tế (bấm trực tiếp giữa nút `"Ngày: 14/12/2026"` không bật popup lịch trên Chromium do check `!/AppleWebKit/`, chuyển tab bị reset ngày về `14/12/2026`, và file `server/data.db` còn sót dữ liệu test). Đã yêu cầu agent sửa trong `RoomsView.jsx`, `styles.css`, `App.jsx`, dọn `server/data.db`, bổ sung quy tắc số 12 vào `AGENTS.md` và kiểm thử lại đạt trên trình duyệt.
+
+## Nâng cao (tách quy tắc giao diện sang `.agents/rules/`)
+
+- **Cấu hình tách quy ước**:
+  - `app-b/.agents/rules/ui-conventions.md`: chứa toàn bộ các quyết định giao diện (màu `#b3121b`, điều hướng 3 màn, bố cục thẻ không dùng `<table>`, hiển thị `DD/MM/YYYY`, chi tiết màn `Phòng họp`/`Lịch của tôi`, ngôn ngữ thông báo tiếng Việt) với điều kiện kích hoạt `trigger: glob` (`globs: "**/src/**/*.jsx, **/src/**/*.css, **/index.html"`).
+  - `app-b/AGENTS.md`: giữ lại phần quy ước dữ liệu, API và phạm vi (lưu ngày `YYYY-MM-DD`, hủy lịch bằng đổi `status = 'cancelled'`, một người dùng `Nam`, không CRUD phòng, không dữ liệu giả từ mockup).
+- **Việc mới giao ở hội thoại mới** (không nhắc màu sắc, thẻ card hay ngôn ngữ trong lời giao):
+  > `Thêm bộ lọc trạng thái ("Tất cả", "Đã đặt", "Đã hủy") ở màn "Lịch của tôi" và hiển thị thống kê số lượng lịch đang có. Chạy build, không commit.`
+- **Quy tắc có được áp dụng không**: **Có — được kích hoạt và áp dụng đầy đủ.**
+  - Khi sửa `src/MyBookingsView.jsx` và `src/styles.css` (khớp glob `**/src/**/*.jsx, **/src/**/*.css`), agent đã đọc và áp dụng `.agents/rules/ui-conventions.md` cùng `AGENTS.md`.
+  - Bằng chứng kiểm trên web (`http://localhost:5190/#lich-cua-toi`):
+    - Nút lọc đang chọn (`.filter-btn-active`) dùng đúng màu thương hiệu `#b3121b` (`--brand-red`), chữ trắng.
+    - Thống kê (`Tổng số lịch`, `Đã đặt`, `Đã hủy`) và bộ lọc hiển thị bằng thẻ responsive (`tableCount === 0` ở cả `1280x800` và `375x800` không tràn ngang).
+    - Khi tạo lịch `"Kiểm thử quy tắc UI"` (`14/12/2026 · 10:00–11:00`) rồi hủy, thống kê cập nhật trực tiếp `3 / 2 / 1`, lọc `"Đã đặt"` hiện `2 / 3` thẻ, lọc `"Đã hủy"` hiện `1 / 3` thẻ, lọc `"Tất cả"` hiện `3 / 3` thẻ, bền vững sau `page.reload()`.
+    - Ảnh minh chứng: [app-b-nang-cao.png](screenshots/app-b-nang-cao.png).
+
