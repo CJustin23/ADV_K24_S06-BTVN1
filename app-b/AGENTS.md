@@ -13,3 +13,4 @@ Tham chiếu giao diện tại [rooms.png](docs/design/rooms.png) và [my-bookin
 9. **Ngôn ngữ thông báo tiếng Việt**: Mọi nhãn giao diện, thông báo thành công, thông báo lỗi và câu xác nhận mới thêm đều viết bằng tiếng Việt.
 10. **Không quản lý CRUD phòng họp**: Không có giao diện hay API thêm, sửa, xóa phòng họp; danh sách phòng chỉ đọc từ `/api/rooms`.
 11. **Không đăng nhập và không chép dữ liệu giả từ mockup**: Dùng duy nhất người dùng thử `Nam`, không tạo màn đăng nhập hay đổi tài khoản, và không chép dữ liệu giả trong ảnh mẫu (như lịch `"Ôn tập sprint"`) vào code hay dữ liệu khởi tạo.
+12. **Bộ lọc ngày mở lịch khi bấm và giữ ngày giữa các tab**: Bấm vào nút lọc ngày (`Ngày: DD/MM/YYYY`) ở màn `Phòng họp` phải mở được bộ chọn ngày trên trình duyệt, và giữ nguyên ngày đang chọn khi chuyển sang tab khác rồi quay lại.
